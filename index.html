@@ -168,6 +168,7 @@
     }
     return n;
   }
+  function functieBadge(l) { return l && l.functie ? el('span', { class: 'badge', style: 'margin-left:6px', text: l.functie }) : null; }
   function leeg(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function datumKort(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : iso; }
   function melding(soort, tekst) { return el('div', { class: 'melding ' + soort, role: soort === 'fout' ? 'alert' : 'status', text: tekst }); }
@@ -350,7 +351,7 @@
     var d = M.data;
     var k = M.keuzes[l.id] || {};
     var kaart = el('section', { class: 'kaart lid' + (compleet(l.id) ? ' klaar' : ''), 'aria-label': 'Evaluatie van ' + l.naam });
-    kaart.appendChild(el('div', { class: 'rij tussen' }, el('span', { class: 'vet', text: l.naam }), l.rol === 'co-teamer' ? el('span', { class: 'badge', text: 'co-teamer' }) : null));
+    kaart.appendChild(el('div', { class: 'rij tussen' }, el('span', null, el('span', { class: 'vet', text: l.naam }), functieBadge(l))));
 
     if (!d.bewerkbaar) {
       if (!k.kleur) { kaart.appendChild(el('div', { class: 'klein', style: 'margin-top:6px', text: 'Niet ingevuld.' })); return kaart; }
@@ -468,6 +469,7 @@
           : el('span', { class: 'badge', style: 'background:#fde9e9;color:#7d1a1a', text: 'nog niet' });
         var links = el('div', null,
           l.ikzelf ? el('span', { class: 'vet', text: l.naam + ' (jij)' }) : el('button', { class: 'naamknop', text: l.naam, onclick: function () { toonPersoon(l.id, o.datum, function () { renderTeam(o.datum); }); } }),
+          functieBadge(l),
           ' ', status, l.welzijn ? el('span', { class: 'badge', style: l.welzijn <= 4 ? 'background:#fde9e9;color:#7d1a1a;margin-left:4px' : 'margin-left:4px', text: 'gevoel ' + l.welzijn + '/10' }) : null,
           el('div', null, l.ikzelf ? el('span', { class: 'klein', text: 'Evaluaties over jezelf ziet enkel bureau.' }) : kleurChips(l.ontvangen)));
         var rechts = (!l.ingevuld && !l.ikzelf && o.datum === o.vandaag) ? el('button', {
@@ -555,7 +557,7 @@
     var tb = el('tbody');
     o.leden.forEach(function (l) {
       tb.appendChild(el('tr', null,
-        el('td', null, el('button', { class: 'naamknop', text: l.naam, onclick: function () { toonPersoon(l.id, o.datum, startBureau); } }), l.rol === 'co-teamer' ? el('span', { class: 'klein', text: ' (co)' }) : null, l.welzijn ? el('div', { class: 'klein', style: l.welzijn <= 4 ? 'color:#b42318;font-weight:600' : '', text: 'gevoel ' + l.welzijn + '/10' }) : null),
+        el('td', null, el('button', { class: 'naamknop', text: l.naam, onclick: function () { toonPersoon(l.id, o.datum, startBureau); } }), functieBadge(l), l.welzijn ? el('div', { class: 'klein', style: l.welzijn <= 4 ? 'color:#b42318;font-weight:600' : '', text: 'gevoel ' + l.welzijn + '/10' }) : null),
         KLEUREN.map(function (c) { return el('td', null, stip(c, l.ontvangen[c])); }),
         el('td', { class: 'klein', style: l.ingevuld ? '' : 'color:#b42318;font-weight:600', text: l.ingevuld ? (l.ingevuldOm || 'ja') : 'nee' })));
     });
