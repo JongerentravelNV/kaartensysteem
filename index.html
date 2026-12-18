@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JT Kaartensysteem</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --navy:#0e2a47; --blauw:#2f9fd8; --lichtblauw:#e8f4fb; --tekst:#1c2633; --zacht:#5d6b7a; --lijn:#dde3ea; --bg:#f4f6f9; --wit:#fff;
+    --donkergroen:#17703a; --groen:#4caf50; --grijs:#9aa3ad; --geel:#f2c200; --rood:#d93a3a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--tekst);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header .logo{width:48px;height:48px;flex:none}
+  header .merk{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+  header h1{margin:2px 0 0;font-size:19px;font-weight:650}
+  header .sub{font-size:13px;opacity:.85;margin-top:2px}
+  main{max-width:860px;margin:0 auto;padding:14px 12px 110px}
+  .kaart{background:var(--wit);border:1px solid var(--lijn);border-radius:12px;padding:14px;margin-bottom:12px}
+  .rij{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tussen{justify-content:space-between}
+  .klein{font-size:12.5px;color:var(--zacht)}
+  .vet{font-weight:650}
+  h2{font-size:16px;margin:0 0 8px}
+  h3{font-size:14px;margin:0 0 6px;color:var(--zacht);text-transform:uppercase;letter-spacing:.06em}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab{flex:1;border:1px solid var(--lijn);background:var(--wit);border-radius:10px;padding:9px;font:inherit;font-weight:600;color:var(--zacht);cursor:pointer}
+  .tab[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .dagen{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+  .dag{border:1px solid var(--lijn);background:var(--wit);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--tekst)}
+  .dag[aria-pressed="true"]{background:var(--blauw);border-color:var(--blauw);color:#fff}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--lichtblauw);color:var(--navy)}
+  .voortgang{height:6px;background:var(--lijn);border-radius:9px;overflow:hidden;margin-top:8px}
+  .voortgang>i{display:block;height:100%;background:var(--blauw);transition:width .2s}
+  .kleuren{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 6px}
+  .kl{border:2px solid transparent;border-radius:9px;padding:9px 2px 7px;font:inherit;font-size:11.5px;font-weight:650;cursor:pointer;color:#fff;line-height:1.15;opacity:.42}
+  .kleuren:not(.gekozen) .kl{opacity:.92}
+  .kl[aria-pressed="true"]{opacity:1;border-color:var(--navy);box-shadow:0 0 0 2px #fff inset}
+  .kl.geel,.chip.geel,.stip.geel{color:#3a2f00}
+  .donkergroen{background:var(--donkergroen)} .groen{background:var(--groen)} .grijs{background:var(--grijs)} .geel{background:var(--geel)} .rood{background:var(--rood)}
+  .hint{font-size:12.5px;color:var(--zacht);margin:2px 0 8px}
+  textarea{width:100%;min-height:66px;border:1px solid var(--lijn);border-radius:9px;padding:9px;font:inherit;resize:vertical}
+  textarea:focus,select:focus{outline:2px solid var(--blauw);outline-offset:1px}
+  .fb{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13.5px}
+  .fb button{border:1px solid var(--lijn);background:var(--wit);border-radius:8px;padding:6px 14px;font:inherit;cursor:pointer}
+  .fb button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .lid.klaar{border-left:5px solid var(--blauw)}
+  .lid.fout{border-color:var(--rood);box-shadow:0 0 0 1px var(--rood)}
+  .balk{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--lijn);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .balk .bin{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .knop{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer}
+  .knop.licht{background:var(--lichtblauw);color:var(--navy)}
+  .knop.klein{padding:6px 10px;font-size:13px}
+  .knop:disabled{opacity:.5;cursor:default}
+  .melding{white-space:pre-line;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+  .melding.ok{background:#e7f6ec;color:#11532b}
+  .melding.fout{background:#fde9e9;color:#7d1a1a}
+  .melding.info{background:var(--lichtblauw);color:var(--navy)}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;color:#fff;margin:2px 3px 2px 0}
+  .stip{display:inline-block;min-width:26px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:700;font-size:13px;color:#fff}
+  .leeg{color:#b3bcc6}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  .tabelwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+  .kolkleur{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
+  .kaart,.twee>*{min-width:0}
+  @media (max-width:520px){th,td{padding:7px 3px}table{font-size:13px}.stip{min-width:22px;padding:2px 4px}}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--lijn);text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--zacht);font-weight:650}
+  .klik{cursor:pointer}
+  .klik:hover{background:#f7fafc}
+  .naamknop{background:none;border:0;padding:0;font:inherit;font-weight:650;color:var(--navy);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .lijst>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--lijn)}
+  .lijst>div:last-child{border-bottom:0}
+  .ev{border-left:6px solid var(--grijs);padding:8px 10px;margin-bottom:8px;background:#fafbfc;border-radius:0 8px 8px 0}
+  .ev.donkergroen{border-color:var(--donkergroen);background:#eef7f1} .ev.groen{border-color:var(--groen);background:#f1f9f1}
+  .ev.geel{border-color:var(--geel);background:#fffbea} .ev.rood{border-color:var(--rood);background:#fdeeee} .ev.grijs{background:#f6f7f8}
+  .ev .kop{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--zacht);margin-bottom:2px}
+  .opv{border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .opv.rood{background:#fdeeee} .opv.geel{background:#fffbea} .opv.donkergroen{background:#eef7f1} .opv.welzijn{background:#eef4fb}
+  .wz{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 8px}
+  .wz button{border:1px solid var(--lijn);background:var(--wit);border-radius:9px;padding:9px 0;font:inherit;font-weight:700;cursor:pointer;color:var(--navy)}
+  .wz button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .wzlabels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--zacht);margin-top:-2px}
+  .fbknop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:var(--blauw);color:#fff;box-shadow:0 4px 14px rgba(14,42,71,.3);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .balk:not([hidden]) ~ .fbknop{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .modal{position:fixed;inset:0;background:rgba(14,42,71,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .modal .kaart{width:100%;max-width:520px;margin:0}
+  @media (min-width:600px){.modal{align-items:center}}
+  .intro ol{padding-left:0;list-style:none;margin:12px 0}
+  .intro li{display:flex;gap:12px;margin:12px 0}
+  .intro li b{display:block;color:var(--navy)}
+  .intro .nr{flex:none;width:28px;height:28px;border-radius:50%;background:var(--lichtblauw);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .linkknop{background:none;border:0;padding:0;font:inherit;color:var(--blauw);text-decoration:underline;cursor:pointer}
+  .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:12px}
+  .teamkaart{border:1px solid var(--lijn);background:var(--wit);border-radius:10px;padding:10px;text-align:left;font:inherit;cursor:pointer}
+  .teamkaart[aria-pressed="true"]{border:2px solid var(--blauw);padding:9px}
+  .twee{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  @media (max-width:700px){.twee{grid-template-columns:1fr}}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy)}
+  .uitleg div{margin:8px 0}
+  .laden{text-align:center;color:var(--zacht);padding:40px 0}
+  .ro{font-size:14px}
+</style>
+</head>
+<body data-t="" data-b="">
+<header>
+  <div>
+    <div class="merk">Jongerentravel · Teamerwerking</div>
+    <h1>Kaartensysteem</h1>
+    <div class="sub" id="sub">Elke dag elkaar evalueren</div>
+  </div>
+  <img class="logo" alt="Jongerentravel" src="data:image/png;base64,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">
+</header>
+<main id="app"><div class="laden">Laden…</div></main>
+<div class="balk" id="balk" hidden><div class="bin" id="balkbin"></div></div>
+<button class="fbknop" id="fbknop" type="button" aria-label="Feedback over het kaartensysteem" title="Feedback over het kaartensysteem" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></button>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbzJMiRv9KXDBcJX_hdmq7vZHRy9t3Uh49rKjpqN0y5mcdikt00I7PgagZCSYihfgw/exec';
+  var Q = new URLSearchParams(location.search);
+  var schoon = function (v) { return String(v || '').replace(/[^A-Za-z0-9]/g, ''); };
+  var T = document.body.getAttribute('data-t') || schoon(Q.get('t'));
+  var B = document.body.getAttribute('data-b') || schoon(Q.get('b'));
+  var app = document.getElementById('app');
+  var balk = document.getElementById('balk');
+  var balkbin = document.getElementById('balkbin');
+  var sub = document.getElementById('sub');
+
+  var KLEUREN = ['donkergroen', 'groen', 'grijs', 'geel', 'rood'];
+  var VERPLICHT = ['donkergroen', 'geel', 'rood'];
+  var INFO = {
+    donkergroen: { label: 'Donkergroen', kort: 'Uitstekend', hint: 'Een actie of houding die heel hard opviel. Beschrijf concreet wat de teamer deed.' },
+    groen: { label: 'Groen', kort: 'Positief', hint: 'Doet het goed, valt positief op en/of toont potentieel. Een toelichting mag, maar hoeft niet.' },
+    grijs: { label: 'Grijs', kort: 'Geen oordeel', hint: 'Te weinig gezien om eerlijk te oordelen. Een toelichting mag, maar hoeft niet.' },
+    geel: { label: 'Geel', kort: 'Aandachtspunt', hint: 'Iets waarover gesproken moet worden. Noteer wat er gebeurde en of er al feedback werd gegeven.' },
+    rood: { label: 'Rood', kort: 'Ernstig', hint: 'Moet meteen naar bureau. Beschrijf feitelijk wat er gebeurde.' }
+  };
+  var VOORBEELDEN = {
+    donkergroen: 'Handelt kordaat in een noodsituatie; merkt een jongere op die het moeilijk heeft en zoekt zelf een oplossing; houdt het team overeind als alles tegenzit.',
+    groen: 'Creatief in activiteiten; neemt spontaan initiatief; helpt andere teamers; altijd op tijd en voorbereid.',
+    grijs: 'Andere shift of activiteit; niets opvallends gezien, positief noch negatief.',
+    geel: 'Te laat op een afspraak; kent de regels van de formule te weinig; rookt of vapet bij Young Spirit; drinkt meer dan afgesproken; neemt te weinig initiatief.',
+    rood: 'Ongewenste intimiteiten; drugs of fraude; zwaar dronken; begeleidt de jongeren niet waar afgesproken; negeert afspraken van co-teamer of team; brengt JT in een slecht daglicht.'
+  };
+
+  /* ---------- hulpfuncties ---------- */
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'class') n.className = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined || c === false) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) n.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
+      else n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    }
+    return n;
+  }
+  function leeg(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function datumKort(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : iso; }
+  function melding(soort, tekst) { return el('div', { class: 'melding ' + soort, role: soort === 'fout' ? 'alert' : 'status', text: tekst }); }
+  function call(actie, extra) {
+    var req = { t: T, b: B, actie: actie };
+    if (extra) Object.keys(extra).forEach(function (k) { req[k] = extra[k]; });
+    if (window.google && google.script && google.script.run) return new Promise(function (resolve, reject) {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e && e.message || String(e)); }).api(req);
+    });
+    return fetch(API, { method: 'POST', body: JSON.stringify(req) })
+      .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .catch(function (e) { throw 'Geen verbinding met het kaartensysteem. Controleer je internet en probeer opnieuw.'; });
+  }
+  function kleurChips(k, lang) {
+    var uit = [];
+    KLEUREN.forEach(function (c) { if (k && k[c]) uit.push(el('span', { class: 'chip ' + c, text: k[c] + ' ' + (lang ? INFO[c].label.toLowerCase() : INFO[c].label.toLowerCase()) })); });
+    return uit.length ? uit : [el('span', { class: 'klein', text: 'nog niets' })];
+  }
+  function kolomKop(c) { return el('th', { title: INFO[c].label, 'aria-label': INFO[c].label }, el('span', { class: 'kolkleur ' + c })); }
+  function kleurLegende() {
+    return el('div', { class: 'klein', style: 'margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px' }, KLEUREN.map(function (c) {
+      return el('span', null, el('span', { class: 'kolkleur ' + c, style: 'width:10px;height:10px;margin-right:4px' }), INFO[c].label);
+    }));
+  }
+  function stip(c, n) { return n ? el('span', { class: 'stip ' + c, text: String(n) }) : el('span', { class: 'leeg', text: '–' }); }
+  function bewaarConcept(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
+  function leesConcept(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function wisConcept(key) { try { localStorage.removeItem(key); } catch (e) { } }
+  function toonFout(t) { leeg(app); balk.hidden = true; app.appendChild(melding('fout', t)); }
+
+  if (!T && !B) { toonFout('Open het kaartensysteem via je persoonlijke link. Die kreeg je van bureau.'); return; }
+
+  /* ================= TEAMER / CO-TEAMER ================= */
+  var M = { data: null, keuzes: {}, tab: 'eval', bericht: null };
+
+  function startTeamer(datum) {
+    return call('init', { datum: datum }).then(function (d) {
+      if (d.fout) return toonFout(d.fout);
+      M.data = d;
+      M.keuzes = {};
+      Object.keys(d.evaluaties || {}).forEach(function (k) { var e = d.evaluaties[k]; M.keuzes[k] = { kleur: e.kleur, motivatie: e.motivatie, feedback: e.feedback }; });
+      M.keuzes._wz = d.welzijn ? { score: d.welzijn.score, tekst: d.welzijn.tekst } : {};
+      var concept = d.bewerkbaar ? leesConcept(conceptKey()) : null;
+      if (concept) Object.keys(concept).forEach(function (k) { M.keuzes[k] = concept[k]; });
+      sub.textContent = d.ik.naam + ' · ' + d.team.naam;
+      if (!introGezien()) return toonIntro(renderTeamer);
+      renderTeamer();
+    }).catch(function (e) { toonFout('Kon niet laden: ' + e); });
+  }
+  function conceptKey() { return 'jtkaart_' + T.slice(0, 8) + '_' + (M.data ? M.data.datum : ''); }
+  function compleet(id) {
+    var k = M.keuzes[id];
+    if (!k || !k.kleur) return false;
+    if (VERPLICHT.indexOf(k.kleur) >= 0 && String(k.motivatie || '').trim().length < 5) return false;
+    if ((k.kleur === 'geel' || k.kleur === 'rood') && k.feedback !== 'ja' && k.feedback !== 'nee') return false;
+    return true;
+  }
+  function aantalCompleet() { return M.data.leden.filter(function (l) { return compleet(l.id); }).length; }
+  function welzijnOk() { var w = M.keuzes._wz || {}; return w.score >= 1 && w.score <= 10; }
+
+  /* ---------- beginscherm: waarom dit systeem ---------- */
+  function introGezien() { try { return localStorage.getItem('jtkaart_intro_' + T.slice(0, 8)) === '1'; } catch (e) { return false; } }
+  function toonIntro(verder) {
+    balk.hidden = true;
+    leeg(app);
+    var voornaam = (M.data && M.data.ik ? M.data.ik.naam : '').split(' ')[0];
+    var bestemming = (M.data && M.data.team ? (M.data.team.bestemming || M.data.team.naam) : 'je bestemming');
+    var punten = [
+      ['Erkenning voor wie het verdient', 'Goede teamers vallen op. Met donkergroen en groen zien we wie het verschil maakt, zodat we dat kunnen waarderen en erkennen.'],
+      ['Samen sneller bijsturen', 'Je co-teamer weet beter wat er in het team speelt en kan iets bespreekbaar maken voor het een probleem wordt.'],
+      ['Bureau dichter bij jullie', 'Wij krijgen context over wat er ter plaatse gebeurt. Zo kunnen we sneller inspelen op de bal en jullie beter steunen.'],
+      ['Eerlijk en objectief', 'Iedereen in het team geeft zijn kijk, dus we oordelen nooit op basis van één verhaal. Loopt het echt mis, dan kunnen we snel en terecht ingrijpen.']
+    ];
+    app.appendChild(el('div', { class: 'kaart intro' },
+      el('div', { style: 'text-align:center;margin:4px 0 14px' },
+        el('div', { 'aria-hidden': 'true', style: 'font-size:56px;line-height:1;margin-bottom:10px', text: '\uD83C\uDFBF' }),
+        el('h2', { style: 'font-size:22px;margin:0 0 6px', text: 'Hi ' + voornaam + ',' }),
+        el('p', { style: 'margin:0 0 8px;font-size:16px', text: 'We wensen je veel succes en plezier op je trip naar ' + bestemming + '!' }),
+        el('p', { style: 'margin:0;font-weight:600', text: 'We hebben een kaartensysteem ontworpen om jullie te helpen, als team en als teamer.' })),
+      el('h3', { style: 'margin-top:4px', text: 'Doel van het kaartensysteem' }),
+      el('ol', null, punten.map(function (p, i) {
+        return el('li', null, el('span', { class: 'nr', text: String(i + 1) }), el('div', null, el('b', { text: p[0] }), el('span', { class: 'klein', text: p[1] })));
+      })),
+      el('p', { class: 'klein', text: 'Elke avond geef je elk teamlid een kleur. Bij donkergroen, geel en rood schrijf je kort wat je zag. Je geeft ook jezelf een score: hoe gaat het met jou? Zo zien we wie wat extra steun kan gebruiken.' }),
+      el('p', { class: 'klein', text: 'Wees eerlijk en concreet, en vergeet de complimenten niet. Twijfel je? Spreek je co-teamer aan.' }),
+      el('button', { class: 'knop', style: 'width:100%;margin-top:6px', text: 'Begrepen, aan de slag', onclick: function () { try { localStorage.setItem('jtkaart_intro_' + T.slice(0, 8), '1'); } catch (e) { } window.scrollTo(0, 0); verder(); } })
+    ));
+  }
+
+  /* ---------- hoe gaat het met jou ---------- */
+  function welzijnKaart() {
+    var d = M.data, w = M.keuzes._wz || {};
+    var kaart = el('section', { class: 'kaart lid' + (welzijnOk() ? ' klaar' : ''), id: 'wzkaart', 'aria-label': 'Hoe gaat het met jou' });
+    kaart.appendChild(el('div', { class: 'rij tussen' }, el('span', { class: 'vet', text: 'Hoe gaat het met jou vandaag?' }), el('span', { class: 'badge', text: 'over jezelf' })));
+    if (!d.bewerkbaar) {
+      kaart.appendChild(el('div', { class: 'ro', style: 'margin-top:6px', text: w.score ? w.score + ' / 10' + (w.tekst ? ' · ' + w.tekst : '') : 'Niet ingevuld.' }));
+      return kaart;
+    }
+    var groep = el('div', { class: 'wz', role: 'group', 'aria-label': 'Score van 1 tot 10' });
+    for (var i = 1; i <= 10; i++) (function (s) {
+      groep.appendChild(el('button', { type: 'button', 'aria-pressed': String(w.score === s), text: String(s), onclick: function () {
+        M.keuzes._wz = { score: s, tekst: (M.keuzes._wz || {}).tekst || '' }; bewaarConcept(conceptKey(), M.keuzes); hertekenWelzijn(); updateTeller();
+      } }));
+    })(i);
+    kaart.appendChild(groep);
+    kaart.appendChild(el('div', { class: 'wzlabels' }, el('span', { text: '1 = het gaat helemaal niet' }), el('span', { text: '10 = top' })));
+    var ta = el('textarea', { 'aria-label': 'Toelichting bij je score', placeholder: 'Wil je iets kwijt? (optioneel)', style: 'margin-top:8px',
+      oninput: function (e) { M.keuzes._wz = { score: (M.keuzes._wz || {}).score, tekst: e.target.value }; bewaarConcept(conceptKey(), M.keuzes); } });
+    ta.value = w.tekst || '';
+    kaart.appendChild(ta);
+    kaart.appendChild(el('div', { class: 'klein', style: 'margin-top:6px', text: 'Enkel je co-teamer en bureau zien dit.' }));
+    return kaart;
+  }
+  function hertekenWelzijn() { var oud = document.getElementById('wzkaart'); if (oud) oud.parentNode.replaceChild(welzijnKaart(), oud); }
+
+  function renderTeamer() {
+    var d = M.data;
+    leeg(app);
+    if (d.rol === 'co-teamer') {
+      app.appendChild(el('div', { class: 'tabs', role: 'tablist' },
+        el('button', { class: 'tab', role: 'tab', 'aria-selected': String(M.tab === 'eval'), text: 'Mijn evaluatie', onclick: function () { M.tab = 'eval'; renderTeamer(); } }),
+        el('button', { class: 'tab', role: 'tab', 'aria-selected': String(M.tab === 'team'), text: 'Teamoverzicht', onclick: function () { M.tab = 'team'; renderTeam(d.datum); } })
+      ));
+      if (M.tab === 'team') return renderTeam(d.datum);
+    }
+    if (M.bericht) { app.appendChild(M.bericht); M.bericht = null; }
+    app.appendChild(dagKiezer(d.dagen, d.datum, d.vandaag, function (dt) { startTeamer(dt); }));
+
+    var n = aantalCompleet(), tot = d.leden.length;
+    var titel = d.datum === d.vandaag ? 'Jouw evaluatie van vandaag' : 'Jouw evaluatie van ' + datumKort(d.datum);
+    var bar = el('i', { style: 'width:' + (tot ? Math.round(n / tot * 100) : 0) + '%' });
+    var teller = el('span', { class: 'badge', text: n + ' / ' + tot + ' ingevuld' });
+    app.appendChild(el('div', { class: 'kaart' },
+      el('div', { class: 'rij tussen' }, el('h2', { text: titel }), teller),
+      el('div', { class: 'klein', text: datumKort(d.datum) + (d.dag ? ' · Dag ' + d.dag : '') + ' · ' + d.team.naam }),
+      el('div', { class: 'voortgang' }, bar),
+      d.bewerkbaar ? el('p', { class: 'klein', style: 'margin:10px 0 0', text: 'Geef elk teamlid één kleur. Overslaan kan niet: zag je iemand te weinig, kies grijs. Bij donkergroen, geel en rood schrijf je kort waarom. Invullen kan tot 00:00 (aanpassen mag tot dan).' }) : null,
+      uitleg(),
+      el('button', { class: 'linkknop klein', style: 'margin-top:8px', text: 'Waarom dit kaartensysteem?', onclick: function () { toonIntro(renderTeamer); } })
+    ));
+    M.teller = teller; M.bar = bar;
+
+    if (!d.binnenReis) {
+      app.appendChild(melding('info', 'Deze dag valt buiten je reis (' + datumKort(d.team.start) + ' tot ' + datumKort(d.team.einde) + '). Het invullen start op de eerste reisdag.'));
+    }
+    if (!d.leden.length) app.appendChild(melding('info', 'Er staan nog geen andere teamers in je team.'));
+
+    if (d.binnenReis) app.appendChild(welzijnKaart());
+    M.kaarten = {};
+    d.leden.forEach(function (l) {
+      var k = lidKaart(l);
+      M.kaarten[l.id] = k;
+      app.appendChild(k);
+    });
+
+    if (d.bewerkbaar && d.leden.length) {
+      leeg(balkbin);
+      var knop = el('button', { class: 'knop', id: 'opslaan', text: 'Evaluatie opslaan', onclick: opslaan });
+      balkbin.appendChild(el('div', { class: 'klein', style: 'flex:1', id: 'balktekst', text: balkTekst() }));
+      balkbin.appendChild(knop);
+      balk.hidden = false;
+    } else balk.hidden = true;
+  }
+  function balkTekst() { var n = aantalCompleet(), t = M.data.leden.length; if (n === t && !welzijnOk()) return 'Vul nog je eigen score in.'; return n === t ? 'Alles ingevuld. Vergeet niet op te slaan.' : 'Nog ' + (t - n) + ' te gaan.'; }
+  function updateTeller() {
+    var n = aantalCompleet(), t = M.data.leden.length;
+    if (M.teller) M.teller.textContent = n + ' / ' + t + ' ingevuld';
+    if (M.bar) M.bar.style.width = (t ? Math.round(n / t * 100) : 0) + '%';
+    var bt = document.getElementById('balktekst'); if (bt) bt.textContent = balkTekst();
+  }
+
+  function uitleg() {
+    return el('details', { style: 'margin-top:10px' }, el('summary', { text: 'Wat betekent elke kleur?' }),
+      el('div', { class: 'uitleg' }, KLEUREN.map(function (c) {
+        return el('div', null, el('span', { class: 'chip ' + c, text: INFO[c].label + ' · ' + INFO[c].kort }), el('div', { class: 'klein', text: INFO[c].hint + ' Bv. ' + VOORBEELDEN[c] }));
+      })));
+  }
+
+  function lidKaart(l) {
+    var d = M.data;
+    var k = M.keuzes[l.id] || {};
+    var kaart = el('section', { class: 'kaart lid' + (compleet(l.id) ? ' klaar' : ''), 'aria-label': 'Evaluatie van ' + l.naam });
+    kaart.appendChild(el('div', { class: 'rij tussen' }, el('span', { class: 'vet', text: l.naam }), l.rol === 'co-teamer' ? el('span', { class: 'badge', text: 'co-teamer' }) : null));
+
+    if (!d.bewerkbaar) {
+      if (!k.kleur) { kaart.appendChild(el('div', { class: 'klein', style: 'margin-top:6px', text: 'Niet ingevuld.' })); return kaart; }
+      kaart.appendChild(el('div', { class: 'ro', style: 'margin-top:6px' }, el('span', { class: 'chip ' + k.kleur, text: INFO[k.kleur].label }), ' ', k.motivatie || ''));
+      if (k.feedback) kaart.appendChild(el('div', { class: 'klein', text: 'Feedback gegeven: ' + k.feedback }));
+      return kaart;
+    }
+
+    var groep = el('div', { class: 'kleuren' + (k.kleur ? ' gekozen' : ''), role: 'group', 'aria-label': 'Kleur voor ' + l.naam });
+    KLEUREN.forEach(function (c) {
+      groep.appendChild(el('button', {
+        type: 'button', class: 'kl ' + c, 'aria-pressed': String(k.kleur === c), title: INFO[c].hint,
+        onclick: function () { zet(l.id, { kleur: c }); herteken(l); }
+      }, INFO[c].label, el('br'), el('span', { style: 'font-weight:500;font-size:10.5px', text: INFO[c].kort })));
+    });
+    kaart.appendChild(groep);
+    if (k.kleur) {
+      kaart.appendChild(el('div', { class: 'hint', text: INFO[k.kleur].hint }));
+      var ta = el('textarea', {
+        'aria-label': 'Motivatie voor ' + l.naam,
+        placeholder: VERPLICHT.indexOf(k.kleur) < 0 ? 'Optioneel: korte toelichting' : 'Wat zag je concreet? (verplicht)',
+        oninput: function (e) { zet(l.id, { motivatie: e.target.value }, true); kaart.classList.toggle('klaar', compleet(l.id)); kaart.classList.remove('fout'); }
+      });
+      ta.value = k.motivatie || '';
+      kaart.appendChild(ta);
+      if (k.kleur === 'geel' || k.kleur === 'rood') {
+        kaart.appendChild(el('div', { class: 'fb' }, el('span', { text: 'Feedback gegeven aan de teamer?' }),
+          ['ja', 'nee'].map(function (v) {
+            return el('button', { type: 'button', 'aria-pressed': String(k.feedback === v), text: v, onclick: function () { zet(l.id, { feedback: v }); herteken(l); } });
+          })));
+      }
+      if (k.kleur === 'rood') kaart.appendChild(el('div', { class: 'klein', style: 'margin-top:6px;color:#7d1a1a', text: 'Rood gaat na het opslaan meteen naar bureau. Bij acuut gevaar: verwittig je co-teamer en bureau ook telefonisch.' }));
+    }
+    return kaart;
+  }
+  function zet(id, patch, stil) {
+    var k = M.keuzes[id] || {};
+    Object.keys(patch).forEach(function (p) { k[p] = patch[p]; });
+    M.keuzes[id] = k;
+    bewaarConcept(conceptKey(), M.keuzes);
+    updateTeller();
+  }
+  function herteken(l) {
+    var oud = M.kaarten[l.id];
+    var nieuw = lidKaart(l);
+    oud.parentNode.replaceChild(nieuw, oud);
+    M.kaarten[l.id] = nieuw;
+    var ta = nieuw.querySelector('textarea');
+    if (ta && !ta.value) ta.focus();
+  }
+
+  function opslaan() {
+    var d = M.data, ontbreekt = [];
+    d.leden.forEach(function (l) {
+      var ok = compleet(l.id);
+      M.kaarten[l.id].classList.toggle('fout', !ok);
+      if (!ok) ontbreekt.push(l);
+    });
+    var wzKaart = document.getElementById('wzkaart');
+    if (wzKaart) wzKaart.classList.toggle('fout', !welzijnOk());
+    if (!welzijnOk()) {
+      if (wzKaart) wzKaart.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var bt0 = document.getElementById('balktekst'); if (bt0) bt0.textContent = 'Vul eerst je eigen score in (1 tot 10).';
+      return;
+    }
+    if (ontbreekt.length) {
+      M.kaarten[ontbreekt[0].id].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var bt = document.getElementById('balktekst');
+      if (bt) bt.textContent = 'Nog niet volledig: ' + ontbreekt.map(function (l) { return l.naam; }).join(', ');
+      return;
+    }
+    var knop = document.getElementById('opslaan');
+    knop.disabled = true; knop.textContent = 'Bezig…';
+    var items = d.leden.map(function (l) { var k = M.keuzes[l.id]; return { over: l.id, kleur: k.kleur, motivatie: k.motivatie || '', feedback: k.feedback || '' }; });
+    call('opslaan', { datum: d.datum, items: items, welzijn: M.keuzes._wz }).then(function (r) {
+      knop.disabled = false; knop.textContent = 'Evaluatie opslaan';
+      if (r.fout) { M.bericht = melding('fout', r.fout); renderTeamer(); window.scrollTo(0, 0); return; }
+      wisConcept(conceptKey());
+      M.data = r.init;
+      M.bericht = melding('ok', 'Opgeslagen. Bedankt! Je kan tot 00:00 nog aanpassen.');
+      renderTeamer(); window.scrollTo(0, 0);
+    }).catch(function (e) {
+      knop.disabled = false; knop.textContent = 'Evaluatie opslaan';
+      M.bericht = melding('fout', 'Opslaan mislukt (' + e + '). Je invoer is bewaard op dit toestel; probeer opnieuw zodra je verbinding hebt.');
+      renderTeamer(); window.scrollTo(0, 0);
+    });
+  }
+
+  function dagKiezer(dagen, actief, vandaag, kies) {
+    if (!dagen || dagen.length < 2) return document.createDocumentFragment();
+    return el('div', { class: 'dagen', role: 'group', 'aria-label': 'Kies een dag' }, dagen.map(function (x) {
+      return el('button', { class: 'dag', 'aria-pressed': String(x.datum === actief), onclick: function () { kies(x.datum); } },
+        'Dag ' + x.dag + ' · ' + datumKort(x.datum) + (x.datum === vandaag ? ' (vandaag)' : ''));
+    }));
+  }
+
+  /* ---------- co-teamer: teamoverzicht ---------- */
+  function renderTeam(datum) {
+    balk.hidden = true;
+    var d = M.data;
+    leeg(app);
+    app.appendChild(el('div', { class: 'tabs', role: 'tablist' },
+      el('button', { class: 'tab', role: 'tab', 'aria-selected': 'false', text: 'Mijn evaluatie', onclick: function () { M.tab = 'eval'; startTeamer(d.vandaag); } }),
+      el('button', { class: 'tab', role: 'tab', 'aria-selected': 'true', text: 'Teamoverzicht' })
+    ));
+    var houder = el('div', null, el('div', { class: 'laden', text: 'Laden…' }));
+    app.appendChild(houder);
+    call('team', { datum: datum }).then(function (o) {
+      leeg(houder);
+      if (o.fout) return houder.appendChild(melding('fout', o.fout));
+      houder.appendChild(dagKiezer(o.dagen, o.datum, o.vandaag, function (dt) { renderTeam(dt); }));
+      var lijst = el('div', { class: 'lijst' });
+      o.leden.forEach(function (l) {
+        var status = l.ingevuld ? el('span', { class: 'badge', text: 'ingevuld' + (l.ingevuldOm ? ' om ' + l.ingevuldOm : '') })
+          : el('span', { class: 'badge', style: 'background:#fde9e9;color:#7d1a1a', text: 'nog niet' });
+        var links = el('div', null,
+          l.ikzelf ? el('span', { class: 'vet', text: l.naam + ' (jij)' }) : el('button', { class: 'naamknop', text: l.naam, onclick: function () { toonPersoon(l.id, o.datum, function () { renderTeam(o.datum); }); } }),
+          ' ', status, l.welzijn ? el('span', { class: 'badge', style: l.welzijn <= 4 ? 'background:#fde9e9;color:#7d1a1a;margin-left:4px' : 'margin-left:4px', text: 'gevoel ' + l.welzijn + '/10' }) : null,
+          el('div', null, l.ikzelf ? el('span', { class: 'klein', text: 'Evaluaties over jezelf ziet enkel bureau.' }) : kleurChips(l.ontvangen)));
+        var rechts = (!l.ingevuld && !l.ikzelf && o.datum === o.vandaag) ? el('button', {
+          class: 'knop licht klein', text: l.heeftEmail ? 'Herinnering sturen' : 'Geen e-mail',
+          disabled: !l.heeftEmail,
+          onclick: function (e) {
+            var b = e.currentTarget; b.disabled = true; b.textContent = 'Bezig…';
+            call('herinner', { over: l.id }).then(function (r) { b.textContent = r.fout ? 'Mislukt' : 'Verstuurd'; if (r.fout) alert(r.fout); });
+          }
+        }) : null;
+        lijst.appendChild(el('div', null, links, rechts));
+      });
+      houder.appendChild(el('div', { class: 'kaart' },
+        el('div', { class: 'rij tussen' }, el('h2', { text: 'Teamoverzicht · ' + datumKort(o.datum) + (o.dag ? ' · Dag ' + o.dag : '') }), el('span', { class: 'badge', text: o.ingevuld + ' / ' + o.totaal + ' ingevuld' })),
+        el('div', { class: 'klein', text: 'Kleuren = wat elk teamlid vandaag ontving. Klik op een naam om de motivaties te lezen.' }),
+        lijst));
+      houder.appendChild(el('div', { class: 'kaart' }, el('h3', { text: 'Jouw taak als co-teamer' }),
+        el('div', { class: 'klein', text: 'Zorg dat elke teamer elke dag voor 00:00 invult. Stuur een herinnering of spreek wie nog niet invulde even aan. Krijgt iemand geel of rood, stuur dan tijdig bij.' })));
+      if (o.vorigeDagen && o.vorigeDagen.length) {
+        houder.appendChild(el('div', { class: 'kaart' }, el('h3', { text: 'Vorige dagen' }),
+          o.vorigeDagen.map(function (v) { return el('div', { class: 'klein', text: 'Dag ' + v.dag + ' (' + datumKort(v.datum) + '): ' + v.ingevuld + ' / ' + v.totaal + ' ingevuld' }); })));
+      }
+    }).catch(function (e) { leeg(houder); houder.appendChild(melding('fout', 'Kon niet laden: ' + e)); });
+  }
+
+  /* ---------- detail van één teamer (co-teamer en bureau) ---------- */
+  function toonPersoon(id, datum, terug) {
+    balk.hidden = true;
+    leeg(app);
+    app.appendChild(el('button', { class: 'knop licht klein', text: '‹ Terug', onclick: terug, style: 'margin-bottom:10px' }));
+    var houder = el('div', null, el('div', { class: 'laden', text: 'Laden…' }));
+    app.appendChild(houder);
+    window.scrollTo(0, 0);
+    call('persoon', { over: id, datum: datum }).then(function (p) {
+      leeg(houder);
+      if (p.fout) return houder.appendChild(melding('fout', p.fout));
+      houder.appendChild(el('div', { class: 'kaart' },
+        el('div', { class: 'rij tussen' }, el('h2', { text: p.persoon.naam + (p.team.doelgroep ? ' · ' + p.team.doelgroep : '') }),
+          el('span', { class: 'badge', text: datumKort(p.datum) + (p.dag ? ' · Dag ' + p.dag : '') + ' · ' + p.evaluaties.length + ' evaluaties' })),
+        el('div', { class: 'klein', style: 'margin-bottom:8px', text: 'Hoe gaat het met ' + p.persoon.naam + ': ' + (p.welzijn ? p.welzijn.score + '/10' + (p.welzijn.tekst ? ' · ' + p.welzijn.tekst : '') : 'niet ingevuld') }),
+        p.evaluaties.length ? p.evaluaties.map(function (e) {
+          return el('div', { class: 'ev ' + e.kleur },
+            el('div', { class: 'kop', text: INFO[e.kleur].label + ' van ' + e.van }),
+            e.motivatie ? el('div', { text: e.motivatie }) : el('div', { class: 'klein', text: 'Geen motivatie.' }),
+            e.feedback ? el('div', { class: 'klein', text: 'Feedback gegeven: ' + e.feedback }) : null);
+        }) : el('div', { class: 'klein', text: 'Nog geen evaluaties voor deze dag.' })));
+      var tabel = el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Dag' }), KLEUREN.map(kolomKop), el('th', { text: 'Gevoel' }))));
+      var tb = el('tbody');
+      p.verloop.forEach(function (v) {
+        tb.appendChild(el('tr', { class: 'klik', onclick: function () { toonPersoon(id, v.datum, terug); } },
+          el('td', { text: 'Dag ' + v.dag + ' · ' + datumKort(v.datum) }), KLEUREN.map(function (c) { return el('td', null, stip(c, v.kleuren[c])); }), el('td', { class: 'klein', text: v.welzijn ? v.welzijn + '/10' : '–' })));
+      });
+      tabel.appendChild(tb);
+      houder.appendChild(el('div', { class: 'kaart' }, el('h3', { text: 'Verloop van de reis' }), el('div', { class: 'tabelwrap' }, tabel), kleurLegende(), el('div', { class: 'klein', style: 'margin-top:6px', text: 'Klik op een dag om die motivaties te lezen.' })));
+    }).catch(function (e) { leeg(houder); houder.appendChild(melding('fout', 'Kon niet laden: ' + e)); });
+  }
+
+  /* ================= BUREAU ================= */
+  var BU = { teamId: '', datum: '' };
+  function startBureau() {
+    sub.textContent = 'Bureau · alle teams';
+    leeg(app); app.appendChild(el('div', { class: 'laden', text: 'Laden…' }));
+    call('bureau', { teamId: BU.teamId, datum: BU.datum }).then(function (o) {
+      if (o.fout) return toonFout(o.fout);
+      renderBureau(o);
+    }).catch(function (e) { toonFout('Kon niet laden: ' + e); });
+  }
+  function renderBureau(o) {
+    balk.hidden = true;
+    leeg(app);
+    if (o.leeg) { app.appendChild(melding('info', 'Er zijn nog geen actieve teams. Vul het tabblad Teams in de Google Sheet in.')); return; }
+    BU.teamId = o.team.id; BU.datum = o.datum;
+
+    app.appendChild(el('div', { class: 'teams' }, o.teams.map(function (t) {
+      return el('button', { class: 'teamkaart', 'aria-pressed': String(t.id === o.team.id), onclick: function () { BU.teamId = t.id; BU.datum = ''; startBureau(); } },
+        el('div', { class: 'vet', text: t.naam }),
+        el('div', { class: 'klein', text: (t.doelgroep ? t.doelgroep + ' · ' : '') + datumKort(t.start) + ' tot ' + datumKort(t.einde) }),
+        el('div', { class: 'klein', style: 'margin-top:4px' }, t.loopt ? 'Dag ' + t.dag + ' · ' + t.ingevuld + ' / ' + t.totaal + ' ingevuld ' : 'Loopt vandaag niet ',
+          t.rood ? el('span', { class: 'chip rood', text: t.rood + ' rood' }) : null, t.geel ? el('span', { class: 'chip geel', text: t.geel + ' geel' }) : null));
+    })));
+
+    app.appendChild(dagKiezer(o.dagen, o.datum, o.vandaag, function (dt) { BU.datum = dt; startBureau(); }));
+
+    var tabel = el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Teamer' }), KLEUREN.map(kolomKop), el('th', { text: 'Klaar' }))));
+    var tb = el('tbody');
+    o.leden.forEach(function (l) {
+      tb.appendChild(el('tr', null,
+        el('td', null, el('button', { class: 'naamknop', text: l.naam, onclick: function () { toonPersoon(l.id, o.datum, startBureau); } }), l.rol === 'co-teamer' ? el('span', { class: 'klein', text: ' (co)' }) : null, l.welzijn ? el('div', { class: 'klein', style: l.welzijn <= 4 ? 'color:#b42318;font-weight:600' : '', text: 'gevoel ' + l.welzijn + '/10' }) : null),
+        KLEUREN.map(function (c) { return el('td', null, stip(c, l.ontvangen[c])); }),
+        el('td', { class: 'klein', style: l.ingevuld ? '' : 'color:#b42318;font-weight:600', text: l.ingevuld ? (l.ingevuldOm || 'ja') : 'nee' })));
+    });
+    tabel.appendChild(tb);
+
+    var links = el('div', { class: 'kaart' },
+      el('div', { class: 'rij tussen' }, el('h2', { text: o.team.naam + ' · ' + datumKort(o.datum) + (o.dag ? ' · Dag ' + o.dag : '') }), el('span', { class: 'badge', text: o.ingevuld + ' / ' + o.totaal + ' ingevuld' })),
+      el('div', { class: 'tabelwrap' }, tabel), kleurLegende(), el('div', { class: 'klein', style: 'margin-top:6px', text: 'Klik op een naam voor alle motivaties van die dag en het verloop van de reis.' }));
+
+    var rechts = el('div', { class: 'kaart' }, el('h3', { text: o.datum === o.vandaag ? 'Vandaag op te volgen' : 'Op te volgen' }));
+    if (!o.opvolgen.length) rechts.appendChild(el('div', { class: 'klein', text: 'Geen rood, terugkerend geel of donkergroen.' }));
+    o.opvolgen.forEach(function (x) {
+      var titel = x.type === 'welzijn' ? x.naam + ' · gevoel ' + x.aantal + '/10' : x.naam + ' · ' + x.aantal + '× ' + (x.type === 'donkergroen' ? 'donkergroen' : x.type);
+      var extra = x.type === 'welzijn' ? 'Laag welzijn: even polsen hoe het gaat.' : x.type === 'rood' ? 'Bestemmingsverantwoordelijke grijpt meteen in.' : x.type === 'geel' ? (x.dagen >= 2 ? 'Geel op ' + x.dagen + ' verschillende dagen: blijft terugkomen.' : 'Meerdere gele kaarten vandaag.') : 'Noteren voor erkenning bij de evaluatie na de reis.';
+      rechts.appendChild(el('div', { class: 'opv ' + x.type + ' klik', onclick: function () { toonPersoon(x.id, o.datum, startBureau); } },
+        el('div', { class: 'vet', text: titel }), x.tekst ? el('div', { style: 'font-size:13.5px', text: x.tekst }) : null, el('div', { class: 'klein', text: extra })));
+    });
+    app.appendChild(el('div', { class: 'twee' }, links, rechts));
+  }
+
+  /* ---------- start ---------- */
+  /* ---------- feedback over het systeem ---------- */
+  var fbknop = document.getElementById('fbknop');
+  fbknop.hidden = false;
+  fbknop.addEventListener('click', function () {
+    var ta = el('textarea', { 'aria-label': 'Je feedback', placeholder: 'Wat werkt goed, wat is onduidelijk, wat zou je anders doen?', style: 'min-height:110px' });
+    var status = el('div', { class: 'klein', style: 'margin-top:6px' });
+    var modal = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Feedback over het kaartensysteem' });
+    var sluit = function () { if (modal.parentNode) modal.parentNode.removeChild(modal); };
+    var stuur = el('button', { class: 'knop', text: 'Versturen', onclick: function () {
+      if (ta.value.trim().length < 3) { status.textContent = 'Schrijf eerst je feedback.'; return; }
+      stuur.disabled = true; stuur.textContent = 'Bezig…';
+      call('feedback', { tekst: ta.value, scherm: M.tab === 'team' ? 'teamoverzicht' : (B ? 'bureau' : 'evaluatie') }).then(function (r) {
+        if (r.fout) { stuur.disabled = false; stuur.textContent = 'Versturen'; status.textContent = r.fout; return; }
+        leeg(modal.firstChild); modal.firstChild.appendChild(el('h2', { text: 'Bedankt!' })); modal.firstChild.appendChild(el('p', { class: 'klein', text: 'Je feedback is doorgestuurd naar bureau. Zo maken we het kaartensysteem samen beter.' }));
+        modal.firstChild.appendChild(el('button', { class: 'knop', text: 'Sluiten', onclick: sluit }));
+      }).catch(function (e) { stuur.disabled = false; stuur.textContent = 'Versturen'; status.textContent = 'Versturen mislukt: ' + e; });
+    } });
+    modal.appendChild(el('div', { class: 'kaart' },
+      el('h2', { text: 'Feedback over het kaartensysteem' }),
+      el('p', { class: 'klein', style: 'margin-top:0', text: 'Dit is een test. Laat ons weten wat beter kan.' }),
+      ta, status,
+      el('div', { class: 'rij', style: 'justify-content:flex-end;margin-top:10px' }, el('button', { class: 'knop licht', text: 'Annuleren', onclick: sluit }), stuur)));
+    modal.addEventListener('click', function (e) { if (e.target === modal) sluit(); });
+    document.body.appendChild(modal);
+    ta.focus();
+  });
+
+  if (B) startBureau(); else startTeamer('');
+})();
+</script>
+</body>
+</html>
