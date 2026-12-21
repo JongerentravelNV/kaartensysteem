@@ -253,6 +253,11 @@
         return el('li', null, el('span', { class: 'nr', text: String(i + 1) }), el('div', null, el('b', { text: p[0] }), el('span', { class: 'klein', text: p[1] })));
       })),
       el('p', { class: 'klein', text: 'Elke avond geef je elk teamlid een kleur. Bij donkergroen, geel en rood schrijf je kort wat je zag. Je geeft ook jezelf een score: hoe gaat het met jou? Zo zien we wie wat extra steun kan gebruiken.' }),
+      el('h3', { style: 'margin-top:14px', text: 'Wie ziet wat?' }),
+      el('div', { class: 'klein', style: 'margin:0 0 10px' },
+        el('div', { text: '\u2022 Teamers zien nooit wat anderen over hen of over elkaar invullen.' }),
+        el('div', { text: '\u2022 De co-teamer ziet de evaluaties over de teamers.' }),
+        el('div', { text: '\u2022 De evaluaties over de co-teamer ziet enkel bureau.' })),
       el('p', { class: 'klein', text: 'Wees eerlijk en concreet, en vergeet de complimenten niet. Twijfel je? Spreek je co-teamer aan.' }),
       el('button', { class: 'knop', style: 'width:100%;margin-top:6px', text: 'Begrepen, aan de slag', onclick: function () { try { localStorage.setItem('jtkaart_intro_' + T.slice(0, 8), '1'); } catch (e) { } window.scrollTo(0, 0); verder(); } })
     ));
@@ -305,6 +310,7 @@
       el('div', { class: 'rij tussen' }, el('h2', { text: titel }), teller),
       el('div', { class: 'klein', text: datumKort(d.datum) + (d.dag ? ' · Dag ' + d.dag : '') + ' · ' + d.team.naam }),
       el('div', { class: 'voortgang' }, bar),
+      el('p', { class: 'klein', style: 'margin:10px 0 0;font-weight:600', text: 'Wat je invult, ziet je teamgenoot nooit. Enkel de co-teamer en bureau lezen mee; over de co-teamer leest enkel bureau.' }),
       d.bewerkbaar ? el('p', { class: 'klein', style: 'margin:10px 0 0', text: 'Geef elk teamlid één kleur. Overslaan kan niet: zag je iemand te weinig, kies grijs. Bij donkergroen, geel en rood schrijf je kort waarom. Invullen kan tot 00:00 (aanpassen mag tot dan).' }) : null,
       uitleg(),
       el('button', { class: 'linkknop klein', style: 'margin-top:8px', text: 'Waarom dit kaartensysteem?', onclick: function () { toonIntro(renderTeamer); } })
